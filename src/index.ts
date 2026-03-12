@@ -20,8 +20,19 @@ const main = async (): Promise<void> => {
     tools = process.env.YEPCODE_MCP_TOOLS.split(",").map((tool) => tool.trim());
   }
 
+  // Check if running in test mode without API token
+  const isTestMode = !process.env.YEPCODE_API_TOKEN && process.env.IFLOW_TEST_MODE === "true";
+  
+  // For test mode, provide a minimal valid token format for MCP server validation
+  // This token has the correct format but won't work with real YepCode API calls
+  // clientId format: sa-{teamId}-{8 chars hex}
+  const config = isTestMode ? { 
+    apiToken: "sk-c2EtdGVzdC10ZWFtLWlkLTEyMzQ1Njc4OnRlc3QtY2xpZW50LXNlY3JldA==",
+    teamId: "test-team-id-12345678"
+  } : {};
+
   const server = new YepCodeMcpServer(
-    {},
+    config,
     { logsToStderr: true, tools, runCodeCleanup, skipCodingRules }
   );
   try {
